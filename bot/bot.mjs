@@ -23,14 +23,14 @@ function loadState() {
 function saveState(s) { try { writeFileSync(STATE_FILE, JSON.stringify(s, null, 2)); } catch (e) { console.error("state save failed", String(e)); } }
 
 async function api(path, init = {}) {
-  const res = await fetch(`${API}${path}`, { ...init, signal: AbortSignal.timeout(15000), headers: { accept: "application/json", "content-type": "application/json", authorization: `Bearer ${KEY}`, ...(init.headers || {}) } });
+  const res = await fetch(`${API}${path}`, { ...init, signal: AbortSignal.timeout(15000), headers: { accept: "application/json", "content-type": "application/json", connection: "close", authorization: `Bearer ${KEY}`, ...(init.headers || {}) } });
   const text = await res.text();
   if (!res.ok) throw new Error(`HTTP ${res.status} ${path}: ${text.slice(0, 300)}`);
   return JSON.parse(text);
 }
 
 async function coinbaseCloses(sym) {
-  const r = await fetch(`https://api.exchange.coinbase.com/products/${encodeURIComponent(sym)}/candles?granularity=60`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+  const r = await fetch(`https://api.exchange.coinbase.com/products/${encodeURIComponent(sym)}/candles?granularity=60`, { headers: { accept: "application/json", connection: "close" }, signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(`coinbase ${r.status}`);
   const rows = await r.json();
   return rows.slice().sort((a, b) => a[0] - b[0]).map((c) => Number(c[4])).filter((n) => n > 0);
@@ -38,7 +38,7 @@ async function coinbaseCloses(sym) {
 async function krakenCloses(sym) {
   // Kraken public OHLC fallback (Binance is geo-blocked from this host).
   const pair = sym === "BTC-USD" ? "XBTUSD" : sym.replace("-", "");
-  const r = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=5`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(10000) });
+  const r = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=5`, { headers: { accept: "application/json", connection: "close" }, signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(`kraken ${r.status}`);
   const doc = await r.json();
   if (doc?.error?.length) throw new Error(`kraken ${doc.error.join(",")}`);
