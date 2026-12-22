@@ -1,0 +1,1 @@
+{"description":"EMA Momentum live bot for predicted-crypto-race-02 (Node stdlib only)","engines":{"node":">=22"},"name":"makefun-predicted-crypto-race-02","private":true,"scripts":{"bind":"node bot/bind.mjs","bot":"node bot/bot.mjs","test":"node test/strategy.test.mjs"},"type":"module","version":"1.0.0"}
